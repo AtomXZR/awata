@@ -9,6 +9,8 @@ import (
 	"github.com/atomxzr/awata/internal/imgp/types"
 )
 
+const Adapter = "vips"
+
 //
 
 func Open(r io.Reader) (types.Image, error) {

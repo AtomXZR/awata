@@ -1,6 +1,7 @@
 package imgp_test
 
 import (
+	"fmt"
 	"os"
 	"testing"
 
@@ -10,7 +11,14 @@ import (
 
 //
 
+func outfileN(file string) string {
+	return fmt.Sprintf(file, imgp.Adapter)
+}
+
+//
+
 func TestImgp(t *testing.T) {
+	t.Logf("Using Adapter: %s", imgp.Adapter)
 	t.Run("TestResize", func(t *testing.T) {
 		imgf, err := os.Open("./testdata/original.jpg")
 		if err != nil {
@@ -41,7 +49,7 @@ func TestImgp(t *testing.T) {
 
 		//
 
-		imgfResized, err := os.OpenFile("./testdata/resized.png", os.O_CREATE|os.O_RDWR, 0644)
+		imgfResized, err := os.OpenFile(outfileN("./testdata/resized_%s.png"), os.O_CREATE|os.O_RDWR, 0644)
 		if err != nil {
 			t.Fatal(err)
 			return
@@ -87,7 +95,7 @@ func TestImgp(t *testing.T) {
 
 		//
 
-		imgfResized, err := os.OpenFile("./testdata/resized-crop.png", os.O_CREATE|os.O_RDWR, 0644)
+		imgfResized, err := os.OpenFile(outfileN("./testdata/resized-crop_%s.png"), os.O_CREATE|os.O_RDWR, 0644)
 		if err != nil {
 			t.Fatal(err)
 			return

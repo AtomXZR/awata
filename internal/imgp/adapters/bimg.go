@@ -100,7 +100,11 @@ func (img *BimgImage) Finalize(format types.ImageFormat) (*types.FinalImage, err
 	format = types.NormFormat(format)
 	bimgFormat := imageFormatToBimg(format)
 
-	buf, err := img.img.Convert(bimgFormat)
+	buf, err := img.img.Process(bimg.Options{
+		Type:          bimgFormat,
+		NoAutoRotate:  false,
+		StripMetadata: true,
+	})
 	if err != nil {
 		return nil, err
 	}
