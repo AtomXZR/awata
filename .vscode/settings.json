@@ -1,7 +1,7 @@
 {
     "gopls": {
         "build.buildFlags": [
-            "-tags=vips"
+            //"-tags=vips"
         ]
     }
 }

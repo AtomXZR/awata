@@ -27,6 +27,7 @@ type S3StorageConfig struct {
 	AccessKey string `split_words:"true"`
 	SecretKey string `split_words:"true"`
 	UseSSL    bool   `split_words:"true" default:"true"`
+	Region    string `default:""`
 }
 
 type StorageConfig struct {
