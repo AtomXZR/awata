@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"io"
+	"io/fs"
 	"time"
 
 	"github.com/atomxzr/awata/internal/config"
@@ -11,6 +12,27 @@ import (
 	"github.com/minio/minio-go/v7"
 	"github.com/minio/minio-go/v7/pkg/credentials"
 )
+
+//
+
+func s3ErrorToFSError(err error) error {
+	if err == nil {
+		return nil
+	}
+
+	resp := minio.ToErrorResponse(err)
+
+	switch resp.Code {
+	case "NoSuchKey":
+		return fs.ErrNotExist
+	case "AccessDenied":
+		return fs.ErrPermission
+	case "InvalidBucketName":
+		return fs.ErrInvalid
+	default:
+		return err
+	}
+}
 
 //
 
@@ -23,7 +45,14 @@ type S3Storage struct {
 //
 
 func (storage *S3Storage) Get(ctx context.Context, key string) (io.ReadCloser, error) {
-	return storage.client.GetObject(ctx, storage.bucket, key, minio.GetObjectOptions{})
+	reader, err := storage.client.GetObject(ctx, storage.bucket, key, minio.GetObjectOptions{})
+
+	_, err = reader.Stat()
+	if err != nil {
+		return nil, s3ErrorToFSError(err)
+	}
+
+	return reader, nil
 }
 
 func (storage *S3Storage) Put(ctx context.Context, key string, reader io.Reader, size int64, opts types.PutOptions) error {
@@ -32,7 +61,7 @@ func (storage *S3Storage) Put(ctx context.Context, key string, reader io.Reader,
 		ContentType:  opts.ContentType,
 	})
 
-	return err
+	return s3ErrorToFSError(err)
 }
 
 func (storage *S3Storage) Delete(ctx context.Context, key string) error {
@@ -42,7 +71,7 @@ func (storage *S3Storage) Delete(ctx context.Context, key string) error {
 func (storage *S3Storage) Stat(ctx context.Context, key string) (*types.FileMetadata, error) {
 	objInfo, err := storage.client.StatObject(ctx, storage.bucket, key, minio.StatObjectOptions{})
 	if err != nil {
-		return nil, err
+		return nil, s3ErrorToFSError(err)
 	}
 
 	//
@@ -67,7 +96,7 @@ func S3StorageAdapter(conf *config.S3StorageConfig) (*S3Storage, error) {
 		Region:       conf.Region,
 	})
 	if err != nil {
-		return nil, err
+		return nil, s3ErrorToFSError(err)
 	}
 
 	//
@@ -80,7 +109,7 @@ func S3StorageAdapter(conf *config.S3StorageConfig) (*S3Storage, error) {
 	bucketExist, err := client.BucketExists(timeoutCtx, conf.Bucket)
 	cancel()
 	if err != nil {
-		return nil, err
+		return nil, s3ErrorToFSError(err)
 	}
 
 	if !bucketExist {
