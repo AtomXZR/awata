@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/binary"
 	"encoding/hex"
+	"fmt"
 	"io"
 	"os"
 	"path"
@@ -116,6 +117,29 @@ func localStorageGetFileInfo(metafile string) (*types.FileInfo, error) {
 	}, nil
 }
 
+func localStorageCopyNTrySeekBack(writer io.Writer, reader io.Reader, size int64) (written int64, err error) {
+	var startPos int64 = -1
+	if seeker, ok := reader.(io.Seeker); ok {
+		if pos, seekErr := seeker.Seek(0, io.SeekCurrent); seekErr == nil {
+			startPos = pos
+		}
+	}
+
+	//
+
+	written, copyErr := io.CopyN(writer, reader, size)
+
+	//
+
+	if startPos >= 0 {
+		if seeker, ok := reader.(io.Seeker); ok {
+			seeker.Seek(startPos, io.SeekStart)
+		}
+	}
+
+	return written, copyErr
+}
+
 //
 
 type LocalStorage struct {
@@ -147,37 +171,36 @@ func (storage *LocalStorage) Get(ctx context.Context, key string) (*types.GetRes
 }
 
 func (storage *LocalStorage) Put(ctx context.Context, key string, reader io.Reader, size int64, opts types.PutOptions) error {
-	if err := ctx.Err(); err != nil {
-		return err
-	}
-
-	basedir, filepath, metafilepath := localStorageKeyToPath(storage.root, key)
+	basedir, datafilepath, metafilepath := localStorageKeyToPath(storage.root, key)
 
 	if err := os.MkdirAll(basedir, 0755); err != nil {
-		return err
+		return fmt.Errorf("mkdirall error: %v", err)
 	}
 
 	//
 
-	dataTmp := filepath + ".tmp"
-	metaTmp := metafilepath + ".tmp"
-
-	//
-
-	file, err := os.OpenFile(dataTmp, os.O_CREATE|os.O_RDWR|os.O_TRUNC, 0644)
+	file, err := os.OpenFile(datafilepath, os.O_CREATE|os.O_RDWR|os.O_TRUNC, 0644)
 	if err != nil {
-		return err
+		return fmt.Errorf("datafile - open error: %v", err)
 	}
 	defer file.Close()
 
 	//
 
-	if _, err := io.CopyN(file, reader, size); err != nil {
+	//
+
+	written, err := localStorageCopyNTrySeekBack(file, reader, size)
+	if err != nil {
 		return err
 	}
+	if written != size {
+		return fmt.Errorf("size mismatch: expected %d, got %d", size, written)
+	}
+
+	//
 
 	if err := file.Sync(); err != nil {
-		return err
+		return fmt.Errorf("datafile - sync error: %v", err)
 	}
 
 	//
@@ -188,30 +211,32 @@ func (storage *LocalStorage) Put(ctx context.Context, key string, reader io.Read
 
 	//
 
-	metafile, err := os.OpenFile(metaTmp, os.O_CREATE|os.O_RDWR|os.O_TRUNC, 0644)
+	metafile, err := os.OpenFile(metafilepath, os.O_CREATE|os.O_RDWR|os.O_TRUNC, 0644)
 	if err != nil {
-		return err
+		return fmt.Errorf("metafile - open error: %v", err)
 	}
 	defer metafile.Close()
 
 	//
 
 	if _, err := metafile.WriteString(metastring); err != nil {
-		return err
+		return fmt.Errorf("metafile - write error: %v", err)
 	}
 
 	if err := metafile.Sync(); err != nil {
-		return err
+		return fmt.Errorf("metafile - sync error: %v", err)
 	}
 
 	//
 
-	if err := os.Rename(dataTmp, filepath); err != nil {
-		return err
-	}
-	if err := os.Rename(metaTmp, metafilepath); err != nil {
-		return err
-	}
+	/*
+		if err := os.Rename(dataTmp, filepath); err != nil {
+			return err
+		}
+		if err := os.Rename(metaTmp, metafilepath); err != nil {
+			return err
+		}
+	*/
 
 	//
 
