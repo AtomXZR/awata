@@ -11,7 +11,9 @@ import (
 type UserMetadata map[string]string
 
 func NormalizeUserMetadataKey(key string) string {
-	return strings.ToLower(key)
+	s := strings.ToLower(key)
+	s = strings.TrimSpace(s)
+	return s
 }
 
 func NormalizeUserMetadata(umetadata UserMetadata) UserMetadata {
@@ -34,24 +36,35 @@ func NormalizeUserMetadata(umetadata UserMetadata) UserMetadata {
 
 //
 
-type FileMetadata struct {
+type FileInfo struct {
 	ContentType string
 	Size        int64
 
 	UserMetadata UserMetadata
 }
 
+//
+
 type PutOptions struct {
 	UserMetadata UserMetadata
 	ContentType  string
 }
 
+//
+
+type GetResult struct {
+	Reader io.ReadCloser
+	Info   FileInfo
+}
+
+//
+
 type StorageAccess interface {
-	Get(ctx context.Context, key string) (io.ReadCloser, error)
+	Get(ctx context.Context, key string) (*GetResult, error)
 	Put(ctx context.Context, key string, reader io.Reader, size int64, opts PutOptions) error
 	// PutRWS(ctx context.Context, key string, rws ReaderWithSize) error
 	Delete(ctx context.Context, key string) error
-	Stat(ctx context.Context, key string) (*FileMetadata, error)
+	Stat(ctx context.Context, key string) (*FileInfo, error)
 }
 
 //

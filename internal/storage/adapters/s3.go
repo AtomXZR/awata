@@ -5,6 +5,8 @@ import (
 	"fmt"
 	"io"
 	"io/fs"
+	"net/http"
+	"strings"
 	"time"
 
 	"github.com/atomxzr/awata/internal/config"
@@ -34,6 +36,31 @@ func s3ErrorToFSError(err error) error {
 	}
 }
 
+func s3GetUserMetadata(headers http.Header) types.UserMetadata {
+	out := make(types.UserMetadata)
+
+	for k, hv := range headers {
+		nk := types.NormalizeUserMetadataKey(k)
+
+		if !strings.HasPrefix(nk, "x-amz-meta-") {
+			continue
+		}
+
+		//
+
+		if len(hv) == 0 {
+			continue
+		}
+
+		//
+
+		key := strings.TrimPrefix(nk, "x-amz-meta-")
+		out[key] = hv[0]
+	}
+
+	return out
+}
+
 //
 
 type S3Storage struct {
@@ -44,15 +71,23 @@ type S3Storage struct {
 
 //
 
-func (storage *S3Storage) Get(ctx context.Context, key string) (io.ReadCloser, error) {
+func (storage *S3Storage) Get(ctx context.Context, key string) (*types.GetResult, error) {
 	reader, err := storage.client.GetObject(ctx, storage.bucket, key, minio.GetObjectOptions{})
 
-	_, err = reader.Stat()
+	stat, err := reader.Stat()
 	if err != nil {
 		return nil, s3ErrorToFSError(err)
 	}
 
-	return reader, nil
+	return &types.GetResult{
+		Reader: reader,
+		Info: types.FileInfo{
+			ContentType: stat.ContentType,
+			Size:        stat.Size,
+
+			UserMetadata: s3GetUserMetadata(stat.Metadata),
+		},
+	}, nil
 }
 
 func (storage *S3Storage) Put(ctx context.Context, key string, reader io.Reader, size int64, opts types.PutOptions) error {
@@ -68,7 +103,7 @@ func (storage *S3Storage) Delete(ctx context.Context, key string) error {
 	return storage.client.RemoveObject(ctx, storage.bucket, key, minio.RemoveObjectOptions{})
 }
 
-func (storage *S3Storage) Stat(ctx context.Context, key string) (*types.FileMetadata, error) {
+func (storage *S3Storage) Stat(ctx context.Context, key string) (*types.FileInfo, error) {
 	objInfo, err := storage.client.StatObject(ctx, storage.bucket, key, minio.StatObjectOptions{})
 	if err != nil {
 		return nil, s3ErrorToFSError(err)
@@ -76,11 +111,11 @@ func (storage *S3Storage) Stat(ctx context.Context, key string) (*types.FileMeta
 
 	//
 
-	return &types.FileMetadata{
+	return &types.FileInfo{
 		ContentType: objInfo.ContentType,
 		Size:        objInfo.Size,
 
-		UserMetadata: types.NormalizeUserMetadata(types.UserMetadata(objInfo.UserMetadata)),
+		UserMetadata: s3GetUserMetadata(objInfo.Metadata),
 	}, nil
 }
 
