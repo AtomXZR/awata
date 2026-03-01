@@ -6,6 +6,7 @@ import (
 
 	"github.com/atomxzr/awata/internal/config"
 	"github.com/atomxzr/awata/internal/database"
+	"github.com/atomxzr/awata/internal/storage"
 )
 
 func Main(args []string) {
@@ -46,4 +47,15 @@ func Main(args []string) {
 		os.Exit(1)
 	}
 	slog.Info("Database connected")
+
+	//
+
+	storage.GetStorage()
+	if err := storage.GetStorageError(); err != nil {
+		slog.Error("storage error", "error", err)
+		os.Exit(1)
+	}
+	slog.Info("Storage connected")
+
+	//
 }
