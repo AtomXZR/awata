@@ -83,6 +83,7 @@ type DatabaseConfig struct {
 
 type Config struct {
 	Secret string `required:"true"`
+	Port   int    `default:"3666"` // DOOM! uwu
 
 	Avatar   AvatarConfig
 	Storage  StorageConfig

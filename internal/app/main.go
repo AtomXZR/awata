@@ -1,12 +1,17 @@
 package app
 
 import (
+	"fmt"
 	"log/slog"
+	"net/http"
 	"os"
 
 	"github.com/atomxzr/awata/internal/config"
 	"github.com/atomxzr/awata/internal/database"
+	"github.com/atomxzr/awata/internal/handlers"
 	"github.com/atomxzr/awata/internal/storage"
+	"github.com/go-chi/chi/v5"
+	chiMiddleware "github.com/go-chi/chi/v5/middleware"
 )
 
 func Main(args []string) {
@@ -18,7 +23,7 @@ func Main(args []string) {
 
 	//
 
-	config.GetConf()
+	conf := config.GetConf()
 	if err := config.GetLoadError(); err != nil {
 		slog.Error("Load config error", "error", err)
 		config.PrintUsage()
@@ -58,4 +63,25 @@ func Main(args []string) {
 	slog.Info("Storage connected")
 
 	//
+
+	r := chi.NewRouter()
+
+	r.Use(chiMiddleware.Logger)
+	r.Use(chiMiddleware.Recoverer)
+
+	r.Get("/", func(w http.ResponseWriter, r *http.Request) {
+		w.WriteHeader(200)
+		w.Write([]byte("Hello Awata!"))
+	})
+
+	//
+
+	r.Mount("/", handlers.GetRouter())
+
+	//
+
+	listenAddr := fmt.Sprintf("0.0.0.0:%d", conf.Port)
+
+	slog.Info("Listening on", "addr", listenAddr)
+	http.ListenAndServe(listenAddr, r)
 }

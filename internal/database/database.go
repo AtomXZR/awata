@@ -6,6 +6,7 @@ import (
 	"github.com/atomxzr/awata/internal/config"
 	"github.com/atomxzr/awata/internal/database/adapters"
 	"gorm.io/gorm"
+	gormlogger "gorm.io/gorm/logger"
 )
 
 //
@@ -26,7 +27,19 @@ func GetConnection() *gorm.DB {
 
 		//
 
-		connx, connxError = gorm.Open(dialector, &gorm.Config{})
+		var gormLogLevel gormlogger.LogLevel
+
+		if conf.LogLevel == "debug" {
+			gormLogLevel = gormlogger.Info
+		} else {
+			gormLogLevel = gormlogger.Silent
+		}
+
+		//
+
+		connx, connxError = gorm.Open(dialector, &gorm.Config{
+			Logger: gormlogger.Default.LogMode(gormLogLevel),
+		})
 		if connxError != nil {
 			return
 		}

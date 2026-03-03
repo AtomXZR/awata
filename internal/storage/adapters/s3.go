@@ -82,6 +82,7 @@ func (storage *S3Storage) Get(ctx context.Context, key string) (*types.GetResult
 	return &types.GetResult{
 		Reader: reader,
 		Info: types.FileInfo{
+			ETag:        stat.ETag,
 			ContentType: stat.ContentType,
 			Size:        stat.Size,
 

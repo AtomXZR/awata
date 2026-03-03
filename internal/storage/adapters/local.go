@@ -2,6 +2,7 @@ package adapters
 
 import (
 	"context"
+	"crypto/sha512"
 	"encoding/binary"
 	"encoding/hex"
 	"fmt"
@@ -187,9 +188,12 @@ func (storage *LocalStorage) Put(ctx context.Context, key string, reader io.Read
 
 	//
 
+	hasher := sha512.New()
+	multiWriter := io.MultiWriter(file, hasher)
+
 	//
 
-	written, err := localStorageCopyNTrySeekBack(file, reader, size)
+	written, err := localStorageCopyNTrySeekBack(multiWriter, reader, size)
 	if err != nil {
 		return err
 	}
@@ -203,9 +207,12 @@ func (storage *LocalStorage) Put(ctx context.Context, key string, reader io.Read
 		return fmt.Errorf("datafile - sync error: %v", err)
 	}
 
+	checksum := hex.EncodeToString(hasher.Sum(nil))
+
 	//
 
-	metastring, _ := sjson.Set("", "content-type", opts.ContentType)
+	metastring, _ := sjson.Set("", "etag", checksum)
+	metastring, _ = sjson.Set("", "content-type", opts.ContentType)
 	metastring, _ = sjson.Set(metastring, "size", size)
 	metastring, _ = sjson.Set(metastring, "user-metadata", opts.UserMetadata)
 
@@ -226,17 +233,6 @@ func (storage *LocalStorage) Put(ctx context.Context, key string, reader io.Read
 	if err := metafile.Sync(); err != nil {
 		return fmt.Errorf("metafile - sync error: %v", err)
 	}
-
-	//
-
-	/*
-		if err := os.Rename(dataTmp, filepath); err != nil {
-			return err
-		}
-		if err := os.Rename(metaTmp, metafilepath); err != nil {
-			return err
-		}
-	*/
 
 	//
 

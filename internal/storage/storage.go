@@ -10,6 +10,10 @@ import (
 
 //
 
+type PutOptions = types.PutOptions
+
+//
+
 var once sync.Once
 var storageInst types.StorageAccess
 var storageErr error

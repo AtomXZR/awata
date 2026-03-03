@@ -37,6 +37,7 @@ func NormalizeUserMetadata(umetadata UserMetadata) UserMetadata {
 //
 
 type FileInfo struct {
+	ETag        string
 	ContentType string
 	Size        int64
 
