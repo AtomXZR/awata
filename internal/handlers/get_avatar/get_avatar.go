@@ -42,7 +42,7 @@ func getAvatarGetSize(r *http.Request) int {
 	}
 
 	size, err := strconv.Atoi(val)
-	if err != nil || size > 2048 {
+	if err != nil || size > 2048 || size < 1 {
 		return defaultSize
 	}
 
@@ -115,7 +115,11 @@ func getAvatarImage(ctx context.Context, size int, avatar database.Avatar) (fimg
 		return nil, "", err
 	}
 
-	defer file.Reader.Close()
+	defer func() {
+		if err := file.Reader.Close(); err != nil {
+			panic(err)
+		}
+	}()
 
 	//
 
@@ -150,7 +154,7 @@ func GetAvatar(w http.ResponseWriter, r *http.Request, identType string) {
 
 	//
 
-	if forceDef {
+	if forceDef || ident == "" || identType == "" {
 		Serve(def, ident, size, w, r)
 		return
 	}
@@ -177,5 +181,7 @@ func GetAvatar(w http.ResponseWriter, r *http.Request, identType string) {
 	w.Header().Set("ETag", etag)
 	w.Header().Set("Content-Type", fimg.MIME())
 	w.WriteHeader(http.StatusOK)
-	w.Write(fimg.Bytes())
+	if _, err := w.Write(fimg.Bytes()); err != nil {
+		panic(err)
+	}
 }

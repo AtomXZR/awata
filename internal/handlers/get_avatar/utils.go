@@ -28,5 +28,8 @@ func resizeImage(data []byte, size int) (*imgpt.FinalImage, error) {
 func serveImage(fimg *imgpt.FinalImage, w http.ResponseWriter) {
 	w.Header().Set("Content-Type", fimg.MIME())
 	w.WriteHeader(http.StatusOK)
-	w.Write(fimg.Bytes())
+
+	if _, err := w.Write(fimg.Bytes()); err != nil {
+		panic(err)
+	}
 }

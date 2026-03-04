@@ -25,6 +25,10 @@ func GetRouter() *chi.Mux {
 		get_avatar.GetAvatar(w, r, "sha256")
 	})
 
+	r.Get("/avatar", func(w http.ResponseWriter, r *http.Request) {
+		get_avatar.GetAvatar(w, r, "sha256")
+	})
+
 	//
 
 	return r

@@ -29,7 +29,9 @@ func serve404(ident string, size int, w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
 	w.WriteHeader(http.StatusNotFound)
 
-	w.Write([]byte("404 not found"))
+	if _, err := w.Write([]byte("404 not found")); err != nil {
+		panic(err)
+	}
 }
 
 func serveMP(ident string, size int, w http.ResponseWriter, r *http.Request) {
@@ -41,7 +43,11 @@ func serveMP(ident string, size int, w http.ResponseWriter, r *http.Request) {
 	if err != nil {
 		w.Header().Set("Content-Type", consts.PngMimeString)
 		w.WriteHeader(http.StatusOK)
-		w.Write(mpImage)
+
+		if _, err := w.Write(mpImage); err != nil {
+			panic(err)
+		}
+
 		return
 	}
 
@@ -67,7 +73,11 @@ func serveIdenticon(ident string, size int, w http.ResponseWriter, r *http.Reque
 	if err != nil {
 		w.Header().Set("Content-Type", consts.PngMimeString)
 		w.WriteHeader(http.StatusOK)
-		w.Write(buf.Bytes())
+
+		if _, err := w.Write(buf.Bytes()); err != nil {
+			panic(err)
+		}
+
 		return
 	}
 
