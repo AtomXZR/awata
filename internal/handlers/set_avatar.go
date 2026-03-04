@@ -60,6 +60,8 @@ func setAvatar(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	defer file.Close()
+
 	//
 
 	fileMime, err := imgp.CheckMime(header.Header.Get("Content-Type"))

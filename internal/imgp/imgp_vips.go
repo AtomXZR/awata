@@ -21,7 +21,7 @@ func Open(r io.Reader) (types.Image, error) {
 //
 
 func checkMimeAdditionals(mime string) error {
-	if mime == "image/webp" {
+	if mime == consts.WebpMimeString {
 		return nil
 	}
 

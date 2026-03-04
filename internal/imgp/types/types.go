@@ -2,6 +2,8 @@ package types
 
 import (
 	"strings"
+
+	"github.com/atomxzr/awata/internal/consts"
 )
 
 //
@@ -31,13 +33,13 @@ func NormFormat(format ImageFormat) ImageFormat {
 func MimeFromFormat(format ImageFormat) string {
 	switch format {
 	case ImageFormatPng:
-		return "image/png"
+		return consts.PngMimeString
 	case ImageFormatJpeg:
-		return "image/jpeg"
+		return consts.JpegMimeString
 	case ImageFormatWebp:
-		return "image/webp"
+		return consts.WebpMimeString
 	default:
-		return "image/png"
+		return consts.PngMimeString
 	}
 }
 
@@ -47,15 +49,15 @@ func FormatFromMime(mime string) ImageFormat {
 
 	//
 
-	if mime == "image/png" {
+	if mime == consts.PngMimeString {
 		return ImageFormatPng
 	}
 
-	if mime == "image/jpeg" {
+	if mime == consts.JpegMimeString {
 		return ImageFormatJpeg
 	}
 
-	if mime == "image/webp" {
+	if mime == consts.WebpMimeString {
 		return ImageFormatWebp
 	}
 

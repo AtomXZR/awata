@@ -107,8 +107,10 @@ func GetConf() *Config {
 	return &conf
 }
 
-func PrintUsage() error {
-	return envconfig.Usagef(APP_NAME, &conf, os.Stdout, envconfig.DefaultListFormat)
+func PrintUsage() {
+	if err := envconfig.Usagef(APP_NAME, &conf, os.Stdout, envconfig.DefaultListFormat); err != nil {
+		panic(err)
+	}
 }
 
 // Misc

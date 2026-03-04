@@ -7,6 +7,7 @@ import (
 	"net/http"
 
 	"github.com/MuhammadSaim/goavatar"
+	"github.com/atomxzr/awata/internal/consts"
 	"github.com/atomxzr/awata/internal/response"
 )
 
@@ -38,7 +39,7 @@ func serveMP(ident string, size int, w http.ResponseWriter, r *http.Request) {
 
 	fimg, err := resizeImage(mpImage, size)
 	if err != nil {
-		w.Header().Set("Content-Type", "image/png")
+		w.Header().Set("Content-Type", consts.PngMimeString)
 		w.WriteHeader(http.StatusOK)
 		w.Write(mpImage)
 		return
@@ -64,7 +65,7 @@ func serveIdenticon(ident string, size int, w http.ResponseWriter, r *http.Reque
 
 	fimg, err := resizeImage(buf.Bytes(), size)
 	if err != nil {
-		w.Header().Set("Content-Type", "image/png")
+		w.Header().Set("Content-Type", consts.PngMimeString)
 		w.WriteHeader(http.StatusOK)
 		w.Write(buf.Bytes())
 		return

@@ -134,7 +134,10 @@ func localStorageCopyNTrySeekBack(writer io.Writer, reader io.Reader, size int64
 
 	if startPos >= 0 {
 		if seeker, ok := reader.(io.Seeker); ok {
-			seeker.Seek(startPos, io.SeekStart)
+			_, err := seeker.Seek(startPos, io.SeekStart)
+			if err != nil {
+				panic(err)
+			}
 		}
 	}
 
@@ -171,6 +174,7 @@ func (storage *LocalStorage) Get(ctx context.Context, key string) (*types.GetRes
 	}, nil
 }
 
+//nolint:cyclop
 func (storage *LocalStorage) Put(ctx context.Context, key string, reader io.Reader, size int64, opts types.PutOptions) error {
 	basedir, datafilepath, metafilepath := localStorageKeyToPath(storage.root, key)
 
@@ -184,7 +188,11 @@ func (storage *LocalStorage) Put(ctx context.Context, key string, reader io.Read
 	if err != nil {
 		return fmt.Errorf("datafile - open error: %v", err)
 	}
-	defer file.Close()
+	defer func() {
+		if err := file.Close(); err != nil {
+			panic(err)
+		}
+	}()
 
 	//
 
@@ -222,7 +230,11 @@ func (storage *LocalStorage) Put(ctx context.Context, key string, reader io.Read
 	if err != nil {
 		return fmt.Errorf("metafile - open error: %v", err)
 	}
-	defer metafile.Close()
+	defer func() {
+		if err := metafile.Close(); err != nil {
+			panic(err)
+		}
+	}()
 
 	//
 

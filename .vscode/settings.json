@@ -1,7 +1,11 @@
 {
     "gopls": {
         "build.buildFlags": [
-            //"-tags=vips"
+            // "-tags=vips"
         ]
-    }
+    },
+    "go.lintTool": "golangci-lint-v2",
+    "go.lintFlags": [
+        // "--fast"
+    ],
 }

@@ -13,19 +13,13 @@ linters:
         - cyclop
         - gocognit
 
-        - gosec 
         - goconst 
-        - godoclint
 
         - mirror
         - nilnil
-        - nlreturn 
 
-        - err113
         - copyloopvar 
-        - dupl
         - iface 
-        - ireturn 
         - unconvert 
         - embeddedstructfieldcheck 
         - forcetypeassert

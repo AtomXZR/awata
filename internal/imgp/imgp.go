@@ -4,6 +4,7 @@ import (
 	"strings"
 
 	"github.com/atomxzr/awata/internal/config"
+	"github.com/atomxzr/awata/internal/consts"
 	"github.com/atomxzr/awata/internal/imgp/types"
 )
 
@@ -15,11 +16,11 @@ func CheckMime(mime string) (string, error) {
 
 	//
 
-	if mime == "image/png" {
+	if mime == consts.PngMimeString {
 		return mime, nil
 	}
 
-	if mime == "image/jpeg" {
+	if mime == consts.JpegMimeString {
 		return mime, nil
 	}
 

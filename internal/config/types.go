@@ -63,12 +63,14 @@ type SqliteDatabaseConfig struct {
 
 type PostgresDatabaseConfig struct {
 	DatabaseCredentials
+
 	Port    int    `default:"5432"`
 	SSLMode string `split_words:"true" default:"disable"`
 }
 
 type MySQLDatabaseConfig struct {
 	DatabaseCredentials
+
 	Port int `default:"3306"`
 }
 

@@ -115,6 +115,10 @@ func getAvatarImage(ctx context.Context, size int, avatar database.Avatar) (fimg
 		return nil, "", err
 	}
 
+	defer file.Reader.Close()
+
+	//
+
 	img, err := imgp.Open(file.Reader)
 	if err != nil {
 		return nil, "", err
