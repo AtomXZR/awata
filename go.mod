@@ -8,6 +8,7 @@ require (
 )
 
 require (
+	github.com/MuhammadSaim/goavatar v1.1.1 // indirect
 	github.com/cespare/xxhash/v2 v2.3.0 // indirect
 	github.com/dustin/go-humanize v1.0.1 // indirect
 	github.com/go-chi/chi/v5 v5.2.5 // indirect

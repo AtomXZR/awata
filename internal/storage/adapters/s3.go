@@ -73,6 +73,9 @@ type S3Storage struct {
 
 func (storage *S3Storage) Get(ctx context.Context, key string) (*types.GetResult, error) {
 	reader, err := storage.client.GetObject(ctx, storage.bucket, key, minio.GetObjectOptions{})
+	if err != nil {
+		return nil, s3ErrorToFSError(err)
+	}
 
 	stat, err := reader.Stat()
 	if err != nil {

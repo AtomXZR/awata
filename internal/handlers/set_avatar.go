@@ -116,7 +116,7 @@ func setAvatar(w http.ResponseWriter, r *http.Request) {
 
 	//
 
-	storeKey := fmt.Sprintf("/avatars/%d/original", avatar.ID)
+	storeKey := fmt.Sprintf(consts.AvatarPathFormat, avatar.ID)
 	err = store.Put(r.Context(), storeKey, file, header.Size, storage.PutOptions{
 		ContentType: fileMime,
 	})

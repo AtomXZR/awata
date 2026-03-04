@@ -1,30 +1,11 @@
-//go:build !vips
-// +build !vips
-
 package imgp
 
 import (
-	"fmt"
-	"io"
 	"strings"
 
-	"github.com/atomxzr/awata/internal/imgp/adapters"
+	"github.com/atomxzr/awata/internal/config"
 	"github.com/atomxzr/awata/internal/imgp/types"
 )
-
-const Adapter = "imaging"
-
-//
-
-func Open(r io.Reader) (types.Image, error) {
-	return adapters.ImagingOpen(r)
-}
-
-//
-
-func checkMimeAdditionals(mime string) error {
-	return fmt.Errorf("unknow or unsupported mime: %s", mime)
-}
 
 //
 
@@ -42,11 +23,20 @@ func CheckMime(mime string) (string, error) {
 		return mime, nil
 	}
 
-	if err := checkMimeAdditionals(mime); err != nil {
-		return mime, err
-	}
-
 	//
 
-	return mime, fmt.Errorf("unknow or unsupported mime: %s", mime)
+	return mime, checkMimeAdditionals(mime)
+}
+
+//
+
+func GetDefaultOutputFormat() types.ImageFormat {
+	switch strings.ToLower(config.GetConf().Avatar.DefaultFormat) {
+	case "jpeg", "jpg":
+		return types.ImageFormatJpeg
+	case "webp":
+		return types.ImageFormatWebp
+	default:
+		return types.ImageFormatPng
+	}
 }

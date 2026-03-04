@@ -3,9 +3,10 @@ package config
 //
 
 type AvatarConfig struct {
-	Default     string `default:"404"`
-	DefaultSize int    `split_words:"true" default:"256"`
-	PresetSizes []int  `split_words:"true" default:""`
+	Default       string `default:"mp"`
+	DefaultSize   int    `split_words:"true" default:"256"`
+	DefaultFormat string `default:"png"`
+	// PresetSizes []int  `split_words:"true" default:""`
 }
 
 //region StorageConfig

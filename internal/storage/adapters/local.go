@@ -212,7 +212,7 @@ func (storage *LocalStorage) Put(ctx context.Context, key string, reader io.Read
 	//
 
 	metastring, _ := sjson.Set("", "etag", checksum)
-	metastring, _ = sjson.Set("", "content-type", opts.ContentType)
+	metastring, _ = sjson.Set(metastring, "content-type", opts.ContentType)
 	metastring, _ = sjson.Set(metastring, "size", size)
 	metastring, _ = sjson.Set(metastring, "user-metadata", opts.UserMetadata)
 

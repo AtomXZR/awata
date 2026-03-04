@@ -1,5 +1,9 @@
 package types
 
+import (
+	"strings"
+)
+
 //
 //
 //
@@ -35,6 +39,29 @@ func MimeFromFormat(format ImageFormat) string {
 	default:
 		return "image/png"
 	}
+}
+
+func FormatFromMime(mime string) ImageFormat {
+	mime = strings.TrimSpace(mime)
+	mime = strings.ToLower(mime)
+
+	//
+
+	if mime == "image/png" {
+		return ImageFormatPng
+	}
+
+	if mime == "image/jpeg" {
+		return ImageFormatJpeg
+	}
+
+	if mime == "image/webp" {
+		return ImageFormatWebp
+	}
+
+	//
+
+	return ImageFormatPng
 }
 
 //

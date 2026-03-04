@@ -4,7 +4,6 @@ import (
 	"errors"
 	"log/slog"
 	"os"
-	"slices"
 	"strings"
 	"sync"
 
@@ -29,9 +28,11 @@ func validateAvatarConfig(conf *AvatarConfig) error {
 
 	//
 
-	if !slices.Contains(conf.PresetSizes, conf.DefaultSize) {
-		conf.PresetSizes = append(conf.PresetSizes, conf.DefaultSize)
-	}
+	/*
+		if !slices.Contains(conf.PresetSizes, conf.DefaultSize) {
+			conf.PresetSizes = append(conf.PresetSizes, conf.DefaultSize)
+		}
+	*/
 
 	return nil
 }
